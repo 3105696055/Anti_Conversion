@@ -1,0 +1,30 @@
+# Environment
+.env
+.env.local
+
+# Virtual environment
+.venv/
+*.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+outputs/
+*.log

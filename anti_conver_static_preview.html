@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anti_conver — 对抗性深度分析报告</title>
+<style>
+/* ============================================================
+   ANTI_CONVER — Analytical Report Aesthetic
+   报纸/纸质感基底 · 深墨文字 · 高饱和色彩信号
+   ============================================================ */
+
+:root {
+  /* 纸张基底 */
+  --paper:      #fbf7f0;
+  --paper-warm: #f5f1e8;
+  --surface:    #fefdfb;
+  --surface-alt:#f9f5ed;
+
+  /* 墨色文字 */
+  --ink:        #1a1a1a;
+  --ink-soft:   #333333;
+  --muted:      #6b6560;
+  --dim:        #9c9690;
+
+  /* 分栏线 */
+  --rule:       #e5e0d8;
+  --rule-light: #efebe4;
+
+  /* 色彩信号 — 仅用于数据 */
+  --red:        #d6242c;
+  --red-bg:     #fdf0f0;
+  --red-bd:     #f5c4c7;
+
+  --orange:     #e0551f;
+  --orange-bg:  #fef4ef;
+  --orange-bd:  #f8d0be;
+
+  --amber:      #b87a14;
+  --amber-bg:   #fef9ee;
+  --amber-bd:   #f0daa8;
+
+  --green:      #1a7d4c;
+  --green-bg:   #edf7f1;
+  --green-bd:   #b8dcc8;
+
+  --blue:       #2c5ea8;
+  --blue-bg:    #eef4fb;
+  --blue-bd:    #bcd0ea;
+
+  --purple:     #6b3fa0;
+  --purple-bg:  #f4eefb;
+  --purple-bd:  #d4c2f0;
+
+  --teal:       #2d7d82;
+  --teal-bg:    #eaf5f6;
+  --teal-bd:    #b8dbdd;
+
+  /* 间距 */
+  --gap: 20px;
+  --pad: 28px;
+  --radius: 3px;
+
+  font-family: "Georgia", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", "Songti SC", serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font: 400 0.9375rem/1.7 "Georgia", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", serif;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 纸张纹理 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   布局
+   ============================================================ */
+
+.app {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* 左侧输入栏 */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--rule);
+  padding: 36px var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-height: 100vh;
+  overflow-y: auto;
+  position: sticky;
+  top: 0;
+}
+
+/* 右侧主区域 */
+.main {
+  padding: 36px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  overflow-y: auto;
+  max-height: 100vh;
+  background:
+    linear-gradient(to right, var(--rule-light) 0px, transparent 0px),
+    linear-gradient(to bottom, var(--rule-light) 0px, transparent 0px);
+  background-size: 1px 1px;
+  background-position: -1px -1px;
+}
+
+/* ============================================================
+   报头
+   ============================================================ */
+
+.masthead {
+  padding-bottom: 10px;
+  border-bottom: 3px double var(--ink);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.masthead h1 {
+  font-family: "Georgia", "Noto Serif SC", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  font-style: italic;
+}
+
+.masthead .dateline {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* ============================================================
+   副标题
+   ============================================================ */
+
+.kicker {
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+/* ============================================================
+   表单 — 类稿纸风格
+   ============================================================ */
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.field label {
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--muted);
+}
+
+input, textarea {
+  font: 400 0.875rem/1.6 "Georgia", "Noto Serif SC", serif;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  background: var(--paper-warm);
+  color: var(--ink);
+  resize: vertical;
+  transition: border-color 150ms;
+}
+
+input::placeholder, textarea::placeholder { color: var(--dim); font-style: italic; }
+input:focus, textarea:focus { outline: none; border-color: var(--blue); background: var(--surface); }
+
+textarea { min-height: 180px; }
+
+/* ============================================================
+   按钮
+   ============================================================ */
+
+.btn {
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: 1.5px solid var(--ink);
+  padding: 11px 24px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 150ms;
+}
+
+.btn--primary { background: var(--ink); color: var(--paper); }
+.btn--primary:hover { background: transparent; color: var(--ink); }
+.btn--primary:disabled { opacity: 0.30; cursor: not-allowed; }
+
+.btn--ghost { background: transparent; color: var(--muted); border-color: var(--rule); }
+.btn--ghost:hover { color: var(--ink); border-color: var(--ink); }
+
+/* ============================================================
+   顶部状态条 — 配置
+   ============================================================ */
+
+.config-rule {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.config-rule .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.config-rule .dot.ok { background: var(--green); }
+
+/* ============================================================
+   门禁大色带 — 横贯主区域顶部
+   ============================================================ */
+
+.gate-ribbon {
+  margin: -12px -14px 0 -14px;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+.gate-ribbon.fail {
+  background: var(--red-bg);
+  border-bottom: 2px solid var(--red-bd);
+}
+
+.gate-ribbon.pass {
+  background: var(--green-bg);
+  border-bottom: 2px solid var(--green-bd);
+}
+
+.gate-ribbon .ribbon-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.gate-ribbon.fail .ribbon-label { color: var(--red); }
+.gate-ribbon.pass .ribbon-label { color: var(--green); }
+
+.gate-ribbon .ribbon-detail {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+}
+
+.gate-ribbon .ribbon-round {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* ============================================================
+   评分卡
+   ============================================================ */
+
+.score-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.score-card {
+  display: grid;
+  grid-template-columns: 160px 1fr 72px;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 20px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  transition: border-color 150ms;
+}
+
+.score-card:hover { border-color: var(--dim); }
+
+.score-card .dim-name {
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.score-card .dim-desc {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin-top: 2px;
+  font-style: italic;
+}
+
+/* 评分条 */
+.bar-wrap { height: 32px; background: var(--paper-warm); overflow: hidden; position: relative; }
+
+.bar-fill {
+  height: 100%;
+  transition: width 700ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  position: relative;
+}
+
+.bar-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 2px;
+  background: rgba(0,0,0,0.15);
+}
+
+/* 三阶色 — 强对比 */
+.bar-fill.low  { background: var(--red);    box-shadow: inset 0 0 12px rgba(214,36,44,0.3); }
+.bar-fill.mid  { background: var(--orange); box-shadow: inset 0 0 12px rgba(224,85,31,0.3); }
+.bar-fill.high { background: var(--green);  box-shadow: inset 0 0 12px rgba(26,125,76,0.3); }
+
+/* 数字 */
+.score-card .score-num {
+  text-align: right;
+  font-family: "Georgia", "Noto Serif SC", serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-num.low  { color: var(--red); }
+.score-num.mid  { color: var(--orange); }
+.score-num.high { color: var(--green); }
+
+/* 总分 */
+.total-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--ink);
+  background: var(--surface);
+}
+
+.total-score .ts-label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.total-score .ts-value {
+  font-family: "Georgia", serif;
+  font-size: 2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   节标题
+   ============================================================ */
+
+.section { display: flex; flex-direction: column; gap: 12px; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-head h3 {
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.chip {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.6875rem;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   深度追问
+   ============================================================ */
+
+.dq-list { display: grid; gap: 8px; }
+
+.dq-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px;
+  align-items: start;
+  padding: 14px 18px;
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--rule);
+  background: var(--surface);
+}
+
+.dq-item.missing  { border-left-color: var(--red);    background: var(--red-bg); }
+.dq-item.shallow  { border-left-color: var(--orange); background: var(--orange-bg); }
+.dq-item.answered { border-left-color: var(--green);  background: var(--green-bg); }
+
+.dq-item .dq-target {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.10em;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+
+.dq-item .dq-question { font-size: 0.875rem; color: var(--ink); line-height: 1.6; }
+.dq-item .dq-revision { font-size: 0.8125rem; color: var(--muted); margin-top: 6px; font-style: italic; }
+
+.dq-badge {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 12px;
+  white-space: nowrap;
+}
+.dq-badge.missing  { color: var(--red);    background: #fff; border: 1px solid var(--red-bd); }
+.dq-badge.shallow  { color: var(--orange); background: #fff; border: 1px solid var(--orange-bd); }
+.dq-badge.answered { color: var(--green);  background: #fff; border: 1px solid var(--green-bd); }
+
+/* ============================================================
+   质疑卡 — 六维分色
+   ============================================================ */
+
+.dim-block {
+  border: 1px solid var(--rule);
+  border-left: 5px solid var(--rule);
+  margin-bottom: 8px;
+  background: var(--surface);
+}
+
+.dim-block.factual      { border-left-color: var(--red); }
+.dim-block.logical      { border-left-color: var(--orange); }
+.dim-block.evidential   { border-left-color: var(--amber); }
+.dim-block.perspectival { border-left-color: var(--blue); }
+.dim-block.implicit     { border-left-color: var(--purple); }
+.dim-block.value        { border-left-color: var(--teal); }
+
+.dim-block .dim-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.dim-block.factual      .dim-bar { background: var(--red-bg); }
+.dim-block.logical      .dim-bar { background: var(--orange-bg); }
+.dim-block.evidential   .dim-bar { background: var(--amber-bg); }
+.dim-block.perspectival .dim-bar { background: var(--blue-bg); }
+.dim-block.implicit     .dim-bar { background: var(--purple-bg); }
+.dim-block.value        .dim-bar { background: var(--teal-bg); }
+
+.dim-block .dim-name {
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.dim-block.factual      .dim-name { color: var(--red); }
+.dim-block.logical      .dim-name { color: var(--orange); }
+.dim-block.evidential   .dim-name { color: var(--amber); }
+.dim-block.perspectival .dim-name { color: var(--blue); }
+.dim-block.implicit     .dim-name { color: var(--purple); }
+.dim-block.value        .dim-name { color: var(--teal); }
+
+.dim-block .dim-count {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.dim-block .dim-cards { padding: 10px 16px 14px; }
+
+.crit-card {
+  padding: 12px 16px;
+  margin: 6px 0;
+  border: 1px solid var(--rule-light);
+  background: var(--surface-alt);
+}
+
+.crit-card .crit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.crit-card .crit-title {
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+/* 威胁等级 — 高饱和色块标签 */
+.threat-tag {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 3px 10px;
+  border: 1px solid;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.threat-tag.fatal    { color: #fff; background: var(--red);    border-color: var(--red); }
+.threat-tag.severe   { color: #fff; background: var(--orange); border-color: var(--orange); }
+.threat-tag.moderate { color: #fff; background: var(--amber);  border-color: var(--amber); }
+.threat-tag.minor    { color: var(--ink); background: var(--paper-warm); border-color: var(--rule); }
+
+.crit-card .crit-body { font-size: 0.875rem; color: var(--ink-soft); margin-bottom: 4px; line-height: 1.6; }
+.crit-card .crit-impact { font-size: 0.8125rem; color: var(--muted); font-style: italic; }
+
+/* ============================================================
+   轮次时间线
+   ============================================================ */
+
+.timeline {
+  display: flex;
+  gap: 1px;
+}
+
+.tl-dot {
+  flex: 1;
+  min-width: 100px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  transition: all 150ms;
+}
+
+.tl-dot:hover { border-color: var(--dim); }
+
+.tl-dot.current {
+  border-color: var(--ink);
+  border-width: 2px;
+  margin: -1px;
+}
+
+.tl-dot.failed  { border-top: 4px solid var(--red); }
+.tl-dot.passed  { border-top: 4px solid var(--green); }
+.tl-dot.running { border-top: 4px solid var(--blue); }
+
+.tl-dot .tl-round {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.tl-dot .tl-score {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  margin-top: 3px;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.tl-dot .tl-crits {
+  font-size: 0.625rem;
+  color: var(--dim);
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+/* ============================================================
+   修订区
+   ============================================================ */
+
+.revision-box {
+  padding: 18px;
+  border: 2px solid var(--red-bd);
+  background: var(--red-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.revision-box .rev-head {
+  font-family: system-ui, -apple-system, "PingFang SC", sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+
+.revision-box .rev-info {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+
+.revision-box textarea {
+  min-height: 120px;
+  border-color: var(--red-bd);
+  background: var(--surface);
+}
+
+.revision-box .rev-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* ============================================================
+   收敛横幅
+   ============================================================ */
+
+.converge-banner {
+  padding: 18px 24px;
+  border: 2px solid var(--green-bd);
+  background: var(--green-bg);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.converge-banner .cv-icon {
+  font-family: "Georgia", serif;
+  font-size: 1.5rem;
+  color: var(--green);
+  font-style: italic;
+}
+
+.converge-banner .cv-title {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--green);
+}
+
+.converge-banner .cv-detail {
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+
+/* ============================================================
+   空状态
+   ============================================================ */
+
+.empty-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+  padding: 80px 0 80px 8px;
+}
+
+.empty-page .ep-decor {
+  font-family: "Georgia", serif;
+  font-size: 2.5rem;
+  color: var(--dim);
+  font-style: italic;
+  opacity: 0.3;
+}
+
+.empty-page .ep-title {
+  font-family: "Georgia", "Noto Serif SC", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-style: italic;
+}
+
+.empty-page .ep-desc {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  max-width: 420px;
+  line-height: 1.8;
+}
+
+.empty-page .ep-pills {
+  display: flex;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.ep-pill {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 16px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+}
+
+/* ============================================================
+   加载
+   ============================================================ */
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes breathe {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--rule);
+  border-top-color: var(--ink);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.loading-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.loading-bar span { animation: breathe 1.6s ease-in-out infinite; }
+
+/* ============================================================
+   响应式
+   ============================================================ */
+
+@media (max-width: 880px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    max-height: none; position: static; border-right: 0;
+    border-bottom: 1px solid var(--rule); padding: 24px 18px; gap: 18px;
+  }
+  .main { padding: 24px 18px; gap: 20px; }
+  .score-card { grid-template-columns: 110px 1fr 54px; gap: 12px; padding: 12px 14px; }
+  .score-card .score-num { font-size: 1.5rem; }
+  .gate-ribbon { flex-direction: column; gap: 6px; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ==================== 左侧：输入栏 ==================== -->
+  <aside class="sidebar">
+    <div class="masthead">
+      <h1>anti_conver</h1>
+      <span class="dateline">v0.1.0</span>
+    </div>
+
+    <div class="config-rule">
+      <span class="dot ok"></span> minimax · MiniMax-M2.7 · 就绪中
+    </div>
+
+    <div class="field">
+      <label for="topic">分析主题</label>
+      <input id="topic" type="text" placeholder="例如：深圳电动车治理的结构性矛盾" value="AI 会取代所有人类工作">
+    </div>
+
+    <div class="field">
+      <label for="argument">你的论证</label>
+      <textarea id="argument" placeholder="在此写下你的核心主张与论证逻辑。提交后系统将启动多轮对抗分析：Judge 从四维度判浅，Devil Advocate 从六维度质疑。">人工智能将不可避免地取代所有人类工作，导致大规模结构性失业。这需要政府立即立法限制 AI 技术在企业中的应用范围和速度。</textarea>
+    </div>
+
+    <div class="field">
+      <label for="novelties">新意资产（可选）</label>
+      <textarea id="novelties" placeholder='JSON 格式，如 [{"type":"case","claim":"..."}]' rows="3">[{"type":"case","claim":"深圳制造业 AI 替代率已达 17%"},{"type":"structure","claim":"技术替代是权力再分配而非效率问题"}]</textarea>
+    </div>
+
+    <button class="btn btn--primary" id="analyzeBtn" onclick="startAnalysis()">开始分析</button>
+
+    <div id="revisionArea"></div>
+
+    <button class="btn btn--ghost" id="resetBtn" onclick="resetAll()" style="margin-top:auto;">重置演示</button>
+  </aside>
+
+  <!-- ==================== 右侧：分析报告区 ==================== -->
+  <main class="main" id="mainContent">
+
+    <!-- 空状态 -->
+    <div class="empty-page" id="emptyState">
+      <div class="ep-decor">Analysis Report</div>
+      <div class="ep-title">对抗性深度分析报告</div>
+      <div class="ep-desc">
+        提交论证后，系统将生成多轮对抗分析。Judge Agent 从概念克制、句子必要性、层次穿透、方案具体性四个维度判浅评分；
+        Devil Advocate Agent 从逻辑、事实、证据、视角、隐含、价值六个维度提出二阶质疑。
+        你在每一轮修订论证，循环持续至收敛或轮次殆尽。
+      </div>
+      <div class="ep-pills">
+        <span class="ep-pill">四维深度判浅</span>
+        <span class="ep-pill">六维对抗质疑</span>
+        <span class="ep-pill">实时修订循环</span>
+      </div>
+    </div>
+
+    <!-- 分析内容 -->
+    <div id="analysisContent" style="display:none;display:flex;flex-direction:column;gap:28px;">
+
+      <!-- 门禁大色带 -->
+      <div class="gate-ribbon fail" id="gateRibbon">
+        <div>
+          <span class="ribbon-label" id="ribbonLabel">门禁失败</span>
+          <span class="ribbon-round" style="margin-left:14px;" id="ribbonRound">第 2 轮 / 5</span>
+        </div>
+        <span class="ribbon-detail" id="ribbonDetail">判浅维度未达标 — 层次穿透、方案具体性低于 5.0 → 返回修订</span>
+      </div>
+
+      <!-- 深度评分 -->
+      <div class="section">
+        <div class="section-head">
+          <h3>深度评分</h3>
+          <span class="chip" id="totalScore">21.0 / 40</span>
+        </div>
+        <div class="score-grid" id="gauges"></div>
+      </div>
+
+      <!-- 深度追问 -->
+      <div class="section" id="dqSection" style="display:none;">
+        <div class="section-head">
+          <h3>深度追问</h3>
+          <span class="chip" id="dqCount">4 个追问</span>
+        </div>
+        <div class="dq-list" id="dqList"></div>
+      </div>
+
+      <!-- 对抗质疑 -->
+      <div class="section" id="critSection">
+        <div class="section-head">
+          <h3>对抗质疑</h3>
+          <span class="chip" id="critCount">共 10 条质疑</span>
+        </div>
+        <div id="criticismGroups"></div>
+      </div>
+
+      <!-- 轮次时间线 -->
+      <div class="section">
+        <div class="section-head"><h3>分析轮次</h3></div>
+        <div class="timeline" id="timeline"></div>
+      </div>
+
+      <!-- 收敛 -->
+      <div id="convergenceSection" style="display:none;">
+        <div class="converge-banner">
+          <span class="cv-icon">✓</span>
+          <div>
+            <div class="cv-title">已收敛 — 所有质疑已解决</div>
+            <div class="cv-detail">连续两轮未产生新质疑，论证通过对抗性深度检验，质量达标。</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 加载中 -->
+      <div class="loading-bar" id="loadingBar" style="display:none;">
+        <div class="spinner"></div>
+        <span>分析进行中…</span>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   模拟数据
+   ============================================================ */
+
+const DIM_ENG = {
+  '概念克制': 'Concept Restraint',
+  '句子必要性': 'Sentence Necessity',
+  '层次穿透': 'Layer Penetration',
+  '方案具体性': 'Solution Specificity'
+};
+
+const DIM_GROUP = {
+  '逻辑层': 'logical', '事实层': 'factual', '证据层': 'evidential',
+  '视角层': 'perspectival', '隐含层': 'implicit', '价值层': 'value'
+};
+
+const DIM_CN = {
+  '逻辑层': '逻辑层质疑', '事实层': '事实层质疑', '证据层': '证据层质疑',
+  '视角层': '视角层质疑', '隐含层': '隐含层质疑', '价值层': '价值层质疑'
+};
+
+const STATUS_CN = { missing: '缺失', not_deep_enough: '不足', answered: '已答' };
+const THREAT_CN = { '致命': '致命', '严重': '严重', '中等': '中等', '轻微': '轻微' };
+
+const MOCK_ROUNDS = [
+  {
+    round: 1,
+    scores: { '概念克制': 5.0, '句子必要性': 5.0, '层次穿透': 2.0, '方案具体性': 2.0 },
+    passed: false,
+    reason: '判浅维度未达标',
+    failed_dims: ['层次穿透', '方案具体性'],
+    depth_questions: [
+      { target: '机制层', question: 'AI 替代的机制是什么？是成本驱动还是能力替代？不同行业是否存在根本差异？', why_it_matters: '不回答机制问题，整个论证就停在第一层表象', status: 'missing', required_revision: '必须区分制造业、服务业、知识产业的替代动力学差异' },
+      { target: '案例层', question: '深圳制造业 17% 的替代率——具体发生在哪些生产环节？被替代岗位的岗位特征是什么？', why_it_matters: '案例不具体等于没有案例——我们需要知道被替代的是流水线工人还是质检工程师', status: 'not_deep_enough', required_revision: '说明行业、岗位类型、技术路径和统计口径' },
+      { target: '结构层', question: '权力再分配的具体结构是怎样的？谁在推动替代？资本方、技术方、政府各自扮演什么角色？', why_it_matters: '不讲清利益结构，"权力再分配"就是一句正确的空话', status: 'missing', required_revision: '指出具体的利益相关方及其动机、能力和限制' },
+      { target: '方案层', question: '所谓"立法限制"到底限制什么？谁来执法？如何避免变成保护落后产业的借口？', why_it_matters: '口号式方案等于没有方案——需要在限制与创新之间给出可操作的取舍', status: 'missing', required_revision: '给出 2-3 个具体条款的方向和执行机制' },
+    ],
+    criticisms: [
+      { dimension: '逻辑层', question: '“所有人类工作”是一个全称判断，没有任何实证支撑', analysis: '论证从 AI 能完成某些任务直接跳跃到替代所有工作，中间跳过了无数中间步骤。命题的成立极度依赖于对"工作"的精确定义，但作者从未界定。是全部工种还是全部岗位？是全部行业还是全部地区？', consequence: '如果前提不成立——事实上它不可能成立——整个论证的支柱崩塌', threat_level: '致命' },
+      { dimension: '事实层', question: '引用数据缺少来源、时间范围和统计方法说明', analysis: '未说明 17% 数据的出处、统计口径、时间跨度。是存量替代还是增量替代？是部分环节替代还是全岗位替代？统计方法的差异会使结果相差数倍。', consequence: '量化主张失去事实基础，论证的经验支柱不可靠', threat_level: '严重' },
+      { dimension: '隐含层', question: '核心隐含假设——"技术必然导致净失业"——从未被检验', analysis: '这一假设是 19 世纪卢德运动的思想遗产，但两个世纪的技术变革史反复证明：技术确实消灭特定岗位，但同时在产业链上下游创造新岗位。IT 革命消灭了打字员，但创造了整个互联网产业。', consequence: '核心假设若不成立，整篇论证成为空中楼阁', threat_level: '致命' },
+      { dimension: '视角层', question: '论证完全排除了技术互补效应和产业升级视角', analysis: '论证只关注替代效应，完全忽略互补效应。放射科医生用 AI 辅助诊断并未被替代，反而扩大了诊疗能力。同样，AI 更可能增强而非消除大部分知识工作者的产出。', consequence: '单一视角的论证无法说服了解技术经济学的读者', threat_level: '严重' },
+      { dimension: '价值层', question: '"立即立法限制"这一政策建议暴露了未经审视的价值预设', analysis: '作者默认"技术发展是需要被控制的外生威胁"，但从未论证为什么限制优于适应。人类历史上每一次重大技术转型的赢家，都是最早主动适应的群体而非抵制的群体。', consequence: '政策建议建立在未经审视的价值判断上，可能产生适得其反的后果', threat_level: '中等' },
+      { dimension: '证据层', question: '论证系统性地回避了所有反面证据', analysis: '没有提及 AI 创造的新工种（提示工程师、AI 伦理审计师）、没有提及人机协作提升生产力的案例、没有提及历史上技术转型后的就业总量数据。', consequence: '这不是分析，这是选择性陈述——论证的学术信誉因此崩塌', threat_level: '严重' },
+      { dimension: '逻辑层', question: '从"存在失业风险"到"立即立法禁止"之间的推理链条完全缺失', analysis: '这两个端点之间有巨大的政策光谱：再培训投资、社会保障扩容、行业转型基金、渐进式审慎监管。作者直接选择了光谱最极端一侧的选项，却没有论证为何中间选项不可行。', consequence: '政策方案的极端化超出了问题本身的严重性，构成系统性过度反应', threat_level: '中等' },
+    ]
+  },
+  {
+    round: 2,
+    scores: { '概念克制': 6.0, '句子必要性': 6.0, '层次穿透': 4.0, '方案具体性': 3.0 },
+    passed: false,
+    reason: '判浅维度未达标',
+    failed_dims: ['层次穿透', '方案具体性'],
+    depth_questions: [
+      { target: '机制层', question: '技术替代的动力机制——AI 的成本-收益比在什么临界点上触发大规模替代决策？', why_it_matters: '替代的经济学逻辑是核心驱动力，目前仍然模糊', status: 'missing', required_revision: '需要给出成本下降曲线、行业差异和关键时间窗口判断' },
+      { target: '结构层', question: '全球产业链视角下的替代差异——发达国家和发展中国家的路径根本不同？', why_it_matters: '权力再分配发生在全球尺度，不能只看单一国家', status: 'not_deep_enough', required_revision: '区分中国、东南亚制造国和发达国家的不同替代动力学' },
+      { target: '方案层', question: '立法的具体内容——限制范围、执法主体、过渡期安排、豁免条款？', why_it_matters: '没有这些要素，立法建议就是一句立场宣言而非政策方案', status: 'missing', required_revision: '提出至少 2 个具体条款草案和一套过渡期机制' },
+    ],
+    criticisms: [
+      { dimension: '逻辑层', question: '第二稿增加了机制分析，但使用的"成本-收益模型"过于简化', analysis: '企业决策不仅基于投入产出比——制度约束、企业文化、工会力量、监管预期、公众舆论等至少五六个非经济变量同时作用。将企业行为压缩为成本-收益的单变量函数，是经济学的学科越界。', consequence: '单因素解释模型无法捕捉真实世界企业决策的复杂性', threat_level: '严重' },
+      { dimension: '事实层', question: '新增的德国案例与中国深圳具有根本性的制度不可比', analysis: '德国有法定的产研协同制度、工会共决权、双元制职业培训体系——这三项制度在中国都不存在。将德国的产业调整经验直接类比到深圳，忽略了劳动关系根本制度差异。', consequence: '制度环境不可比的案例比较失去了分析意义，甚至产生误导', threat_level: '中等' },
+      { dimension: '视角层', question: '仍然单一地从劳动者视角出发，资本方和技术开发者被简化为"动机不纯的推动者"', analysis: '理解所有利益相关方的理性选择逻辑是完整分析的前提。企业投资 AI 的逻辑是什么？开发者的激励机制是什么？将这些行为简化为"贪婪"或"权力欲"，不是分析而是道德审判。', consequence: '立场先行的分析会失去本来可以被说服的中间读者', threat_level: '中等' },
+    ]
+  }
+];
+
+/* ============================================================
+   状态 & 渲染
+   ============================================================ */
+
+let currentState = 'idle';
+let currentRoundIdx = 0;
+
+function scoreClass(v) { return v >= 8 ? 'high' : v >= 5 ? 'mid' : 'low'; }
+function threatClass(l) { return l === '致命' ? 'fatal' : l === '严重' ? 'severe' : l === '中等' ? 'moderate' : 'minor'; }
+
+function renderGauges(scores) {
+  let total = 0;
+  document.getElementById('gauges').innerHTML = Object.entries(scores).map(([n, v]) => {
+    total += v;
+    const cls = scoreClass(v);
+    return `<div class="score-card">
+      <div><div class="dim-name">${n}</div><div class="dim-desc">${DIM_ENG[n]}</div></div>
+      <div class="bar-wrap"><div class="bar-fill ${cls}" style="width:${Math.round(v*10)}%"></div></div>
+      <div class="score-num ${cls}">${v.toFixed(1)}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('totalScore').textContent = total.toFixed(1) + ' / 40';
+}
+
+function renderCriticisms(criticisms) {
+  const byDim = {};
+  criticisms.forEach(cr => { if (!byDim[cr.dimension]) byDim[cr.dimension] = []; byDim[cr.dimension].push(cr); });
+  let total = 0;
+  document.getElementById('criticismGroups').innerHTML = Object.entries(byDim).map(([dim, crits]) => {
+    total += crits.length;
+    return `<div class="dim-block ${DIM_GROUP[dim] || ''}">
+      <div class="dim-bar" onclick="toggleGroup(this)">
+        <span class="dim-name">${DIM_CN[dim]}</span>
+        <span class="dim-count">${crits.length} 条</span>
+      </div>
+      <div class="dim-cards">${crits.map(c => `
+        <div class="crit-card">
+          <div class="crit-head">
+            <div class="crit-title">${escHtml(c.question)}</div>
+            <span class="threat-tag ${threatClass(c.threat_level)}">${THREAT_CN[c.threat_level]}</span>
+          </div>
+          <div class="crit-body">${escHtml(c.analysis)}</div>
+          <div class="crit-impact">▸ ${escHtml(c.consequence)}</div>
+        </div>`).join('')}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('critCount').textContent = '共 ' + total + ' 条质疑';
+}
+
+function renderDepthQuestions(qs) {
+  const sec = document.getElementById('dqSection');
+  if (!qs || !qs.length) { sec.style.display = 'none'; return; }
+  sec.style.display = 'flex';
+  document.getElementById('dqList').innerHTML = qs.map(q => `
+    <div class="dq-item ${q.status === 'missing' ? 'missing' : q.status === 'not_deep_enough' ? 'shallow' : 'answered'}">
+      <div>
+        <div class="dq-target">${escHtml(q.target)} · ${escHtml(q.why_it_matters)}</div>
+        <div class="dq-question">${escHtml(q.question)}</div>
+        ${q.required_revision ? '<div class="dq-revision">→ ' + escHtml(q.required_revision) + '</div>' : ''}
+      </div>
+      <span class="dq-badge ${q.status === 'missing' ? 'missing' : q.status === 'not_deep_enough' ? 'shallow' : 'answered'}">${STATUS_CN[q.status]}</span>
+    </div>`).join('');
+  document.getElementById('dqCount').textContent = qs.length + ' 个追问';
+}
+
+function renderTimeline(idx) {
+  document.getElementById('timeline').innerHTML = MOCK_ROUNDS.map((r, i) => {
+    const total = Object.values(r.scores).reduce((a,b)=>a+b,0);
+    let cls = i === idx ? 'current' : '';
+    cls += r.passed ? ' passed' : ' failed';
+    return `<div class="tl-dot ${cls}" onclick="showRound(${i})">
+      <div class="tl-round">第 ${r.round} 轮</div>
+      <div class="tl-score">${total.toFixed(0)} / 40</div>
+      <div class="tl-crits">${(r.criticisms||[]).length} 条质疑</div>
+    </div>`;
+  }).join('');
+}
+
+function renderGateRibbon(round) {
+  const ribbon = document.getElementById('gateRibbon');
+  const failedDims = Object.entries(round.scores).filter(([,v])=>v<5).map(([k])=>k).join('、');
+  if (round.passed) {
+    ribbon.className = 'gate-ribbon pass';
+    document.getElementById('ribbonLabel').textContent = '门禁通过';
+    document.getElementById('ribbonDetail').textContent = 'depth_passed — 四维度均达标，无缺失追问';
+  } else {
+    ribbon.className = 'gate-ribbon fail';
+    document.getElementById('ribbonLabel').textContent = '门禁失败';
+    document.getElementById('ribbonDetail').textContent = '判浅维度未达标 — ' + failedDims + ' 低于 5.0 → 返回修订';
+  }
+  document.getElementById('ribbonRound').textContent = '第 ' + round.round + ' 轮 / 5';
+}
+
+function renderRevision(round) {
+  const area = document.getElementById('revisionArea');
+  if (round.passed) { area.innerHTML = ''; return; }
+  const fd = Object.entries(round.scores).filter(([,v])=>v<5).map(([k])=>k).join('、');
+  const mc = round.depth_questions.filter(q=>q.status==='missing').length;
+  area.innerHTML = `<div style="margin-top:20px;"></div>
+    <div class="revision-box">
+      <div class="rev-head">需要修订 — 第 ${round.round} 轮门禁失败</div>
+      <div class="rev-info">未达标维度：<strong>${fd}</strong>。${mc} 个关键追问缺失。请参考右侧分析报告修订你的论证。</div>
+      <textarea id="revisedArg" placeholder="在此修订论证，回应对抗质疑和深度追问…">${document.getElementById('argument').value}</textarea>
+      <div class="rev-btns">
+        <button class="btn btn--ghost" onclick="dismissRevision()">忽略</button>
+        <button class="btn btn--primary" onclick="submitRevision()">提交修订</button>
+      </div>
+    </div>`;
+}
+
+/* ============================================================
+   动作
+   ============================================================ */
+
+function startAnalysis() {
+  if (!document.getElementById('topic').value.trim() || !document.getElementById('argument').value.trim()) {
+    alert('请先填写分析主题和论证内容。'); return;
+  }
+  currentState = 'analyzing'; currentRoundIdx = 0;
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('analysisContent').style.display = 'flex';
+  document.getElementById('loadingBar').style.display = 'flex';
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('revisionArea').innerHTML = '';
+  document.getElementById('convergenceSection').style.display = 'none';
+  ['gauges','criticismGroups','dqList','timeline'].forEach(id => document.getElementById(id).innerHTML = '');
+  document.getElementById('dqSection').style.display = 'none';
+
+  setTimeout(() => { showRound(0); document.getElementById('loadingBar').style.display = 'none'; }, 1500);
+}
+
+function showRound(idx) {
+  currentRoundIdx = idx;
+  const r = MOCK_ROUNDS[idx];
+  document.getElementById('loadingBar').style.display = 'none';
+  document.getElementById('analyzeBtn').disabled = true;
+  renderGateRibbon(r);
+  renderGauges(r.scores);
+  renderCriticisms(r.criticisms);
+  renderDepthQuestions(r.depth_questions);
+  renderTimeline(idx);
+  renderRevision(r);
+  document.getElementById('convergenceSection').style.display = 'none';
+  currentState = r.passed ? 'converged' : 'revision';
+}
+
+function submitRevision() {
+  const v = document.getElementById('revisedArg')?.value?.trim();
+  if (!v) return;
+  document.getElementById('argument').value = v;
+  currentRoundIdx++;
+  if (currentRoundIdx >= MOCK_ROUNDS.length) {
+    document.getElementById('convergenceSection').style.display = 'block';
+    document.getElementById('revisionArea').innerHTML = '';
+    document.getElementById('timeline').innerHTML += `
+      <div class="tl-dot passed current"><div class="tl-round">第 3 轮</div><div class="tl-score">30 / 40</div><div class="tl-crits">0 条新质疑</div></div>`;
+    const ribbon = document.getElementById('gateRibbon');
+    ribbon.className = 'gate-ribbon pass';
+    document.getElementById('ribbonLabel').textContent = '门禁通过';
+    document.getElementById('ribbonRound').textContent = '第 3 轮 / 5';
+    document.getElementById('ribbonDetail').textContent = 'depth_passed — 全部维度达标，无缺失追问';
+    document.getElementById('loadingBar').style.display = 'none';
+    document.getElementById('analyzeBtn').disabled = false;
+    renderGauges({'概念克制':7.0,'句子必要性':8.0,'层次穿透':7.0,'方案具体性':8.0});
+    renderDepthQuestions([
+      {target:'机制层',question:'替代机制和成本分析完整性已达标',why_it_matters:'论证骨架',status:'answered',required_revision:''},
+      {target:'方案层',question:'过渡期安排的具体性和合理性已达标',why_it_matters:'方案可行性',status:'answered',required_revision:''},
+    ]);
+    currentState='converged'; return;
+  }
+  document.getElementById('loadingBar').style.display='flex';
+  document.getElementById('revisionArea').innerHTML='';
+  setTimeout(()=>{showRound(currentRoundIdx);document.getElementById('loadingBar').style.display='none';},1400);
+}
+
+function dismissRevision() { document.getElementById('revisionArea').innerHTML = ''; }
+
+function resetAll() {
+  currentState='idle';currentRoundIdx=0;
+  document.getElementById('emptyState').style.display='flex';
+  document.getElementById('analysisContent').style.display='none';
+  document.getElementById('loadingBar').style.display='none';
+  document.getElementById('analyzeBtn').disabled=false;
+  document.getElementById('revisionArea').innerHTML='';
+  document.getElementById('convergenceSection').style.display='none';
+  ['gauges','criticismGroups','dqList','timeline'].forEach(id=>document.getElementById(id).innerHTML='');
+  document.getElementById('dqSection').style.display='none';
+}
+
+function toggleGroup(h) {
+  const c = h.nextElementSibling;
+  if(c) c.style.display = c.style.display==='none'?'block':'none';
+}
+
+function escHtml(s) { return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+</script>
+</body>
+</html>

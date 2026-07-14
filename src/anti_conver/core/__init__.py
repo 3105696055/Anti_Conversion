@@ -1,0 +1,1 @@
+"""Core adversarial analysis engine."""
